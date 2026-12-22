@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Bloomit 팀 카드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  :root{--bg:#F7F8F3;--ink:#163828;--sub:#5E6B63;--line:#E3E7DF;--mint:#D7EFD9;
+        --cbg:#E3EDF8;--cink:#3E5F8F;--cfl:#7FA3D6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E9ECE5;font-family:Pretendard,system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;min-height:100vh}
+  .app{width:100%;max-width:420px;min-height:100vh;background:var(--bg)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+  .steps{display:flex;gap:6px}
+  .steps i{width:22px;height:5px;border-radius:5px;background:var(--line);transition:.3s}
+  .steps i.on{background:var(--ink)}
+  main{padding:8px 20px 120px}
+  h1{font-size:23px;line-height:1.35;font-weight:800;letter-spacing:-.5px;margin:14px 0 6px}
+  .desc{color:var(--sub);font-size:14px;margin-bottom:6px}
+  .label{font-size:14px;font-weight:700;margin:24px 0 10px}
+
+  /* color swatch cards */
+  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sw{border-radius:16px;padding:10px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;border:2px solid transparent;transition:.2s}
+  .sw .circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
+  .sw .bar{width:60%;height:6px;border-radius:4px;opacity:.55}
+  .sw .chipmini{font-size:10px;font-weight:700;background:#fff;border-radius:999px;padding:2px 8px}
+  .sw.on{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 6px 14px rgba(22,56,40,.1)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .str{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 12px 11px;cursor:pointer;transition:.2s;text-align:left;font-family:inherit;color:var(--ink)}
+  .str .em{font-size:22px}
+  .str b{margin-top:6px}
+  .str .fi{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--cbg);display:flex;align-items:center;justify-content:center}
+  .str b{display:block;font-size:13.5px;letter-spacing:-.3px;line-height:1.3}
+  .str small{color:var(--sub);font-size:11.5px}
+  .str.on{border-color:var(--cink);background:var(--cbg)}
+  .str.on .fi{background:#fff}
+
+  input[type=text]{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 15px;font-size:15px;font-family:inherit;color:var(--ink);outline:none}
+  input[type=text]:focus{border-color:var(--cink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:10px 15px;font-size:14px;cursor:pointer;transition:.2s;font-family:inherit;color:var(--ink)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  .bottom{position:fixed;bottom:0;width:100%;max-width:420px;padding:14px 20px 22px;background:linear-gradient(transparent,var(--bg) 30%)}
+  .row{display:flex;gap:8px}
+  .btn{flex:1;border:none;border-radius:999px;padding:17px;font-size:16px;font-weight:700;font-family:inherit;background:var(--mint);color:var(--ink);cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.dark{background:var(--ink);color:#fff}
+  .page{display:none;animation:fade .35s ease}
+  .page.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* final card (strength-card style) */
+  .cardwrap{display:flex;justify-content:center;margin-top:18px}
+  .card{width:290px;background:var(--cbg);border-radius:26px;padding:22px 20px 20px;text-align:center;color:var(--cink)}
+  .c-top{font-size:13px;font-weight:700;opacity:.85}
+  .c-top .p{display:inline-block;background:#fff;border-radius:999px;font-size:10.5px;padding:2px 8px;margin-left:4px;vertical-align:1px}
+  .c-circ{width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.75);margin:14px auto 12px;display:flex;align-items:center;justify-content:center}
+  .c-name{font-size:18px;font-weight:800;letter-spacing:-.4px}
+  .c-tag{display:inline-block;background:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:5px 11px;margin-top:10px}
+  .c-items{margin-top:16px;display:flex;flex-direction:column;gap:7px;text-align:left}
+  .c-item{background:rgba(255,255,255,.75);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+  .c-item span{opacity:.75}
+  .c-item b{font-weight:700;text-align:right}
+  .c-foot{font-size:10px;letter-spacing:.4px;opacity:.55;margin-top:14px;font-weight:600}
+  .done-msg{text-align:center;margin:16px 0 4px;color:var(--sub);font-size:13.5px}
+
+  .mbti{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .mbti .chips{flex-direction:column;gap:6px}
+  .mbti .chip{width:100%;font-weight:700;font-size:16px;padding:10px 0}
+  .card{padding:0!important;background:none!important}
+  .find{margin-top:14px;font-size:13px;color:var(--sub)}
+  .find summary{cursor:pointer;text-decoration:underline;list-style:none}
+  .find .fr{display:flex;gap:8px;margin-top:10px}
+  .find .fr input{flex:1;padding:11px 13px;font-size:14px}
+  .find .fr button{border:none;border-radius:12px;background:var(--ink);color:#fff;padding:0 14px;font-family:inherit;font-weight:700}
+  .msg{font-size:12.5px;color:#C0504D;margin-top:8px;min-height:16px}
+  .wait{text-align:center;padding-top:30px}
+  .wait .big{font-size:52px;font-weight:800;letter-spacing:-1px;margin:18px 0 4px}
+  .wait .big small{font-size:22px;color:var(--sub);font-weight:700}
+  .petals{display:flex;justify-content:center;gap:8px;margin:18px 0}
+  .petals i{width:14px;height:22px;border-radius:50%;background:var(--line);transition:.4s}
+  .petals i.on{background:#7CCB9A}
+  .reveal-note{text-align:center;color:var(--sub);font-size:13.5px;margin-top:14px}
+  .admin{padding:20px}
+  .admin .list{margin:14px 0;display:flex;flex-wrap:wrap;gap:6px}
+  .admin .list span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px}
+  .admin .btn{display:block;width:100%;margin-top:10px}
+  .pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 40 40"><circle cx="20" cy="18" r="17" fill="#D7EFD9"/><path d="M8 30 L6 38 L15 33Z" fill="#D7EFD9"/><ellipse cx="20" cy="10" rx="4" ry="7" fill="#8B7FE6"/><ellipse cx="28" cy="18" rx="7" ry="4" fill="#3FBF97"/><ellipse cx="20" cy="26" rx="4" ry="7" fill="#F2A255"/><ellipse cx="12" cy="18" rx="7" ry="4" fill="#EC7A9D"/><circle cx="20" cy="18" r="3.6" fill="#FFD66B"/></svg>
+      Bloomit 팀 카드
+    </div>
+    <div class="steps" id="steps"><i class="on"></i><i></i><i></i></div>
+  </header>
+
+  <main id="main">
+    <section class="page on" id="p1">
+      <h1>나의 카드 틀을<br>먼저 골라 주세요</h1>
+      <p class="desc">색과 강점을 고르면 나만의 카드가 만들어져요 🌸</p>
+      <details class="find"><summary>이미 카드를 만들었나요? 닉네임으로 찾기</summary>
+        <div class="fr"><input type="text" id="findNick" placeholder="내 닉네임"><button id="findBtn">찾기</button></div>
+        <div class="msg" id="findMsg"></div>
+      </details>
+      <div class="label">카드 색</div>
+      <div class="swatches" id="swatches"></div>
+      <div class="label">나의 강점</div>
+      <div class="grid" id="strengths"></div>
+    </section>
+
+    <section class="page" id="p2">
+      <h1>나에 대해<br>조금만 알려 주세요</h1>
+      <p class="desc">팀원들이 카드를 보고 나를 알아갈 거예요</p>
+      <div class="label">닉네임</div>
+      <input type="text" id="nick" maxlength="12">
+      <div class="label">파트</div>
+      <div class="chips" data-key="part"><button class="chip">PM</button><button class="chip">Design</button><button class="chip">FE</button><button class="chip">BE</button></div>
+      <div class="label">MBTI</div>
+      <div class="mbti" id="mbti">
+        <div class="chips" data-m="0"><button class="chip">E</button><button class="chip">I</button></div>
+        <div class="chips" data-m="1"><button class="chip">N</button><button class="chip">S</button></div>
+        <div class="chips" data-m="2"><button class="chip">T</button><button class="chip">F</button></div>
+        <div class="chips" data-m="3"><button class="chip">J</button><button class="chip">P</button></div>
+      </div>
+      <div class="label">나를 표현하는 이모지</div>
+      <input type="text" id="emoji" placeholder="이모지 하나를 입력해 주세요 🌷" style="font-size:15px">
+      <div class="label">요즘 빠져 있는 것</div>
+      <input type="text" id="into" placeholder="예: 베이킹, 러닝, 신발, 어벤져스" maxlength="24">
+      <div class="label">강아지 vs 고양이</div>
+      <div class="chips" data-key="pet"><button class="chip">🐶 강아지</button><button class="chip">🐱 고양이</button><button class="chip">☺️ 동물보다 사람</button></div>
+      <div class="label">짜장면 vs 짬뽕</div>
+      <div class="chips" data-key="food"><button class="chip">🍜 짜장면</button><button class="chip">🌶️ 짬뽕</button><button class="chip">🤝 짬짜면</button></div>
+    </section>
+
+    <section class="page" id="p3">
+      <h1>이 카드로<br>제출할까요?</h1>
+      <p class="desc">제출하면 팀원 중 한 명에게 몰래 전달돼요 🤫</p>
+      <div class="cardwrap"><div class="card" id="myCard"></div></div>
+      <div class="msg" id="submitMsg" style="text-align:center"></div>
+    </section>
+
+    <section class="page" id="p4">
+      <div class="wait">
+        <h1>팀원들의 카드가<br>모이고 있어요</h1>
+        <div class="big"><span id="cnt">0</span><small> / <span id="team">7</span></small></div>
+        <div class="petals" id="petals"></div>
+        <p class="desc" id="waitDesc">모두 모이면 PM이 카드를 나눠줘요.<br>이 화면을 켜 둔 채로 기다려 주세요 🌱</p>
+      </div>
+    </section>
+
+    <section class="page" id="p5">
+      <h1>나에게 온 카드예요!</h1>
+      <p class="desc">이 카드의 주인은 누구일까요? 🔍</p>
+      <div class="cardwrap"><div class="card hidden" id="gotCard"></div></div>
+      <p class="reveal-note" id="revealNote">모두 맞혀 본 다음 공개해 주세요</p>
+    </section>
+  </main>
+
+  <div class="bottom" id="bottom"><div class="row">
+    <button class="btn" id="back" style="display:none;flex:0 0 30%">이전</button>
+    <button class="btn dark" id="next" disabled>다음</button>
+  </div></div>
+</div>
+
+<script>
+/* ====== 설정 ====== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxcfyZ0M9rrZ2GCmr_5bqemyQUAD95t872VcAIPLUWPsf9ICbymmNj8n79amNCaAKfMFQ/exec';   // 구글 Apps Script 웹 앱 URL을 여기에 붙여 넣으세요 (비어 있으면 연습 모드)
+const TEAM = 7;
+/* ================= */
+
+const COLORS=[
+  {n:'하늘',bg:'#E3EDF8',ink:'#3E5F8F',fl:'#7FA3D6'},
+  {n:'살구',bg:'#FCEADB',ink:'#B5672E',fl:'#F0B07E'},
+  {n:'새잎',bg:'#E5EEDC',ink:'#4E6B3F',fl:'#8FB27B'},
+  {n:'햇살',bg:'#FAF1D6',ink:'#8A6A1C',fl:'#E9BE4A'},
+  {n:'벚꽃',bg:'#F8E3EA',ink:'#A54A6B',fl:'#E59AB4'},
+  {n:'라벤더',bg:'#ECE8F7',ink:'#5E4F9A',fl:'#A497DA'},
+];
+const STR=[
+  ['문제 해결사','🧩','문제 해결력',{n:4,rx:9,ry:17,d:17}],
+  ['깔끔한 정리왕','📋','기획력',{n:5,rx:11,ry:11,d:15}],
+  ['든든한 서포터','🤝','협업·소통',{n:6,rx:8,ry:16,d:16}],
+  ['방향을 잡는 리더','🧭','리더십',{n:12,rx:3.6,ry:15,d:18}],
+  ['먼저 손드는 용기파','🙋','주도성',{n:3,rx:11,ry:16,d:15}],
+  ['빠른 실행가','🚀','실행력',{n:8,rx:7,ry:9,d:17,two:true}],
+  ['꼼꼼한 디테일러','🔍','분석력',{n:5,rx:3.5,ry:19,d:17}],
+  ['새로운 것 흡수하는 학습러','📚','성장·학습',{n:8,rx:5.5,ry:13,d:16,two:true}],
+  ['아이디어 뱅크','💡','창의력',{n:8,rx:6,ry:15,d:16,two:true}],
+  ['끝까지 해내는 뚝심러','🔥','끈기·도전',{n:3,rx:12,ry:12,d:13,leaf:true}],
+];
+const $=id=>document.getElementById(id);
+const st={mbti:[null,null,null,null],color:0,str:null,part:null,pet:null,food:null,step:1,revealed:false,received:null};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let myId=store.get('bloomit_id');
+if(!myId){myId='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);store.set('bloomit_id',myId);}
+
+/* ---------- 서버 (API_URL이 없으면 연습 모드) ---------- */
+const api={
+  async get(params){
+    if(!API_URL) return mock.get(params);
+    const r=await fetch(API_URL+'?'+new URLSearchParams(params));return r.json();
+  },
+  async post(body){
+    if(!API_URL) return mock.post(body);
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});return r.json();
+  }
+};
+const mock={
+  db(){try{return JSON.parse(localStorage.getItem('bloomit_mock2'))}catch(e){return null}},
+  save(d){try{localStorage.setItem('bloomit_mock2',JSON.stringify(d))}catch(e){}},
+  init(){let d=this.db();if(d)return d;
+    const ex=[['도연','INFP','Design','🎨','무드보드 모으기','🐱 고양이','🍜 짜장면',4,8],['민준','ESTJ','FE','⚡','키보드 커스텀','🐶 강아지','🌶️ 짬뽕',0,5],
+      ['서윤','ENFP','FE','🍀','러닝','☺️ 동물보다 사람','🤝 짬짜면',2,2],['지호','INTJ','BE','🌙','새벽 코딩','🐱 고양이','🌶️ 짬뽕',5,0],
+      ['하린','ISFJ','BE','☕','카페 투어','🐶 강아지','🍜 짜장면',1,6],['유진','ENTP','FE','🎧','플레이리스트 정리','🐶 강아지','🤝 짬짜면',3,9]];
+    d={matched:false,cards:ex.map((e,i)=>({id:'m'+i,nick:e[0],mbti:e[1],part:e[2],emoji:e[3],into:e[4],pet:e[5],food:e[6],color:e[7],str:e[8],receives:''}))};
+    this.save(d);return d;},
+  get(p){const d=this.init();
+    if(p.action==='status'){const me=d.cards.find(c=>c.id===p.id);let rec=null;
+      if(d.matched&&me&&me.receives)rec=d.cards.find(c=>c.id===me.receives)||null;
+      return {ok:true,count:d.cards.length,matched:d.matched,mine:!!me,received:rec};}
+    if(p.action==='find'){const me=d.cards.find(c=>c.nick.trim()===String(p.nick).trim());return {ok:!!me,id:me?me.id:null};}
+    if(p.action==='admin')return {ok:true,matched:d.matched,cards:d.cards.map(c=>({nick:c.nick,part:c.part}))};},
+  post(b){const d=this.init();
+    if(b.action==='submit'){const c=b.card;let me=d.cards.find(x=>x.id===c.id)||d.cards.find(x=>x.nick.trim()===c.nick.trim());
+      if(me){Object.assign(me,c,{id:me.id});}else d.cards.push({...c,receives:''});this.save(d);return {ok:true,id:me?me.id:c.id};}
+    if(b.action==='match'){const idx=d.cards.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*i);[idx[i],idx[j]]=[idx[j],idx[i]];}
+      d.cards.forEach((c,i)=>c.receives=d.cards[idx[i]].id);d.matched=true;this.save(d);return {ok:true};}
+    if(b.action==='unmatch'){d.cards.forEach(c=>c.receives='');d.matched=false;this.save(d);return {ok:true};}
+    if(b.action==='clear'){localStorage.removeItem('bloomit_mock2');return {ok:true};}}
+};
+
+/* ---------- 카드 ---------- */
+function flower(r,col,size){
+  let s='';const c=50;
+  const layer=(n,rx,ry,d,off,op)=>{for(let i=0;i<n;i++){const a=360/n*i+off;
+    s+=`<ellipse cx="${c}" cy="${c-d}" rx="${rx}" ry="${ry}" fill="${col}" opacity="${op}" transform="rotate(${a} ${c} ${c})"/>`;}};
+  if(r.leaf) s+=`<path d="M50 60 Q50 82 50 88" stroke="${col}" stroke-width="3" fill="none" opacity=".7"/><ellipse cx="60" cy="78" rx="9" ry="5" fill="${col}" opacity=".7" transform="rotate(-30 60 78)"/>`;
+  if(r.two) layer(r.n,r.rx,r.ry,r.d,180/r.n,.55);
+  layer(r.n,r.rx,r.ry,r.d*(r.two?.75:1),0,r.two?1:.95);
+  s+=`<circle cx="${c}" cy="${c}" r="${r.n>=8?6:7}" fill="#F3D27A"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}">${s}</svg>`;
+}
+const esc=t=>String(t??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function cardHTML(d,hide){
+  const s=STR[d.str]||STR[0],o=COLORS[d.color]||COLORS[0];
+  const top=hide?`<span style="opacity:.6">❓ 누구의 카드일까요?</span>`:`${esc(d.emoji)} ${esc(d.nick)}<span class="p">${esc(d.part)}</span>`;
+  return `<div style="--cbg:${o.bg};--cink:${o.ink};background:${o.bg};color:${o.ink};border-radius:26px;padding:22px 20px 20px">
+    <div class="c-top" id="cTop">${top}</div>
+    <div class="c-circ">${flower(s[3],o.fl,86)}</div>
+    <div class="c-name">${s[0]}</div>
+    <div class="c-tag">#${s[2]}</div>
+    <div class="c-items">
+      ${hide?`<div class="c-item"><span>이모지</span><b>${esc(d.emoji)}</b></div>`:''}
+      <div class="c-item"><span>MBTI</span><b>${esc(d.mbti)}</b></div>
+      <div class="c-item"><span>요즘 빠져 있는 것</span><b>${esc(d.into)}</b></div>
+      <div class="c-item"><span>강아지 vs 고양이</span><b>${esc(d.pet)}</b></div>
+      <div class="c-item"><span>짜장면 vs 짬뽕</span><b>${esc(d.food)}</b></div>
+    </div>
+    <div class="c-foot">BLOOMIT TEAM · BLOOM YOUR OWN STORY</div></div>`;
+}
+
+/* ---------- 1·2단계 ---------- */
+COLORS.forEach((o,i)=>{const d=document.createElement('div');d.className='sw'+(i===0?' on':'');d.style.background=o.bg;
+  d.innerHTML=`<div class="circ">${flower({n:5,rx:10,ry:12,d:15},o.fl,32)}</div><div class="bar" style="background:${o.ink}"></div><div class="chipmini" style="color:${o.ink}">#${o.n}</div>`;
+  d.onclick=()=>{st.color=i;document.querySelectorAll('.sw').forEach((x,j)=>x.classList.toggle('on',j===i));applyColor();};
+  $('swatches').appendChild(d);});
+function applyColor(){const o=COLORS[st.color],r=document.documentElement.style;r.setProperty('--cbg',o.bg);r.setProperty('--cink',o.ink);r.setProperty('--cfl',o.fl);}
+STR.forEach((s,i)=>{const b=document.createElement('button');b.className='str';
+  b.innerHTML=`<div class="em">${s[1]}</div><b>${s[0]}</b><small>#${s[2]}</small>`;
+  b.onclick=()=>{st.str=i;document.querySelectorAll('.str').forEach((x,j)=>x.classList.toggle('on',j===i));check();};
+  $('strengths').appendChild(b);});
+document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  g.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  if(g.dataset.m!==undefined)st.mbti[+g.dataset.m]=b.textContent;else st[g.dataset.key]=b.textContent;check();}));
+$('emoji').addEventListener('input',e=>{const v=e.target.value;
+  if(window.Intl&&Intl.Segmenter){const f=[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(v)][0];e.target.value=f?f.segment:'';}
+  else e.target.value=[...v].slice(0,2).join('');check();});
+['nick','into'].forEach(id=>$(id).addEventListener('input',check));
+
+function myData(){return {id:myId,nick:$('nick').value.trim(),part:st.part,emoji:$('emoji').value.trim(),mbti:st.mbti.join(''),into:$('into').value.trim(),pet:st.pet,food:st.food,color:st.color,str:st.str};}
+function check(){
+  let ok=true;
+  if(st.step===1)ok=st.str!==null;
+  if(st.step===2)ok=!!($('nick').value.trim()&&st.part&&st.mbti.every(Boolean)&&$('emoji').value.trim()&&$('into').value.trim()&&st.pet&&st.food);
+  if(st.step===4)ok=false;
+  $('next').disabled=!ok;
+}
+
+/* ---------- 화면 이동 ---------- */
+let poll=null;
+function go(n){
+  st.step=n;
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i===n-1));
+  $('steps').style.visibility=n<=3?'visible':'hidden';
+  document.querySelectorAll('.steps i').forEach((x,i)=>x.classList.toggle('on',i<n));
+  $('back').style.display=(n===2||n===3)?'block':'none';
+  $('bottom').style.display=n===4?'none':'block';
+  $('next').textContent={1:'다음',2:'카드 완성하기',3:'카드 제출하기',5:'주인 공개하기 🌸'}[n]||'';
+  if(n===3)$('myCard').innerHTML=cardHTML(myData(),false);
+  clearInterval(poll);
+  if(n===4){refresh();poll=setInterval(refresh,4000);}
+  window.scrollTo(0,0);check();
+}
+async function refresh(){
+  try{
+    const r=await api.get({action:'status',id:myId});
+    $('cnt').textContent=r.count;$('team').textContent=TEAM;
+    $('petals').innerHTML=Array.from({length:TEAM},(_,i)=>`<i class="${i<r.count?'on':''}"></i>`).join('');
+    if(r.matched&&r.received){st.received=r.received;showReceived();}
+    else if(r.matched&&!r.received)$('waitDesc').innerHTML='카드 나누기가 이미 끝났어요.<br>PM에게 말해 주세요 🙏';
+  }catch(e){$('waitDesc').innerHTML='연결이 잠깐 끊겼어요. 다시 시도 중이에요…';}
+}
+function showReceived(){
+  go(5);st.revealed=false;
+  $('gotCard').innerHTML=cardHTML(st.received,true);
+  $('revealNote').textContent='모두 맞혀 본 다음 공개해 주세요';
+}
+$('next').onclick=async()=>{
+  if(st.step===1||st.step===2)return go(st.step+1);
+  if(st.step===3){
+    $('next').disabled=true;$('next').textContent='제출 중…';
+    try{const r=await api.post({action:'submit',card:myData()});
+      if(!r.ok){$('submitMsg').textContent=r.error==='matched'?'이미 카드 나누기가 끝났어요. PM에게 말해 주세요!':'제출하지 못했어요. 다시 눌러 주세요.';$('next').textContent='카드 제출하기';$('next').disabled=false;return;}
+      if(r.id&&r.id!==myId){myId=r.id;store.set('bloomit_id',myId);}
+      store.set('bloomit_done','1');go(4);
+    }catch(e){$('submitMsg').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';$('next').textContent='카드 제출하기';$('next').disabled=false;}
+    return;
+  }
+  if(st.step===5&&!st.revealed){
+    st.revealed=true;
+    $('gotCard').innerHTML=cardHTML(st.received,false);$('gotCard').classList.add('pop');
+    setTimeout(()=>$('gotCard').classList.remove('pop'),500);
+    $('revealNote').textContent=`${st.received.nick}님, 이 카드로 자기소개 부탁해요! 🌷`;
+    $('next').textContent='다시 가리기';return;
+  }
+  if(st.step===5&&st.revealed){showReceived();}
+};
+$('back').onclick=()=>go(st.step-1);
+$('findBtn').onclick=async()=>{
+  const n=$('findNick').value.trim();if(!n)return;
+  $('findMsg').textContent='찾는 중…';
+  try{const r=await api.get({action:'find',nick:n});
+    if(r.ok){myId=r.id;store.set('bloomit_id',myId);store.set('bloomit_done','1');go(4);}
+    else $('findMsg').textContent='그 닉네임으로 만든 카드가 없어요.';
+  }catch(e){$('findMsg').textContent='연결을 확인해 주세요.';}
+};
+
+/* ---------- 관리자 (주소 끝에 ?admin) ---------- */
+if(location.search.includes('admin')){
+  $('main').innerHTML=`<div class="admin"><h1>PM 관리 화면</h1><p class="desc">${API_URL?'':'⚠️ 지금은 연습 모드예요 (API_URL 비어 있음). 비밀번호는 아무거나 넣어도 돼요.'}</p>
+    <input type="text" id="key" placeholder="관리자 비밀번호 (ADMIN_KEY)" style="margin-top:14px">
+    <button class="btn dark" id="load">불러오기</button>
+    <div id="info" class="desc" style="margin-top:14px"></div><div class="list" id="list"></div>
+    <button class="btn dark" id="doMatch">🌸 카드 나누기 (매칭 시작)</button>
+    <button class="btn" id="doUnmatch">매칭 되돌리기</button>
+    <button class="btn" id="doClear" style="background:#F6DCDC">전체 초기화 (두 번 누르기)</button></div>`;
+  $('bottom').style.display='none';$('steps').style.visibility='hidden';
+  const key=()=>$('key').value.trim();
+  const load=async()=>{const r=await api.get({action:'admin',key:key()});
+    if(!r.ok){$('info').textContent='비밀번호가 맞지 않아요.';return;}
+    $('info').textContent=`모인 카드 ${r.cards.length} / ${TEAM} · ${r.matched?'✅ 매칭 완료':'아직 매칭 전'}`;
+    $('list').innerHTML=r.cards.map(c=>`<span>${esc(c.nick)} · ${esc(c.part)}</span>`).join('');};
+  $('load').onclick=load;
+  $('doMatch').onclick=async()=>{const r=await api.post({action:'match',key:key()});$('info').textContent=r.ok?'매칭 완료!':'매칭 실패: '+r.error;setTimeout(load,600);};
+  $('doUnmatch').onclick=async()=>{const r=await api.post({action:'unmatch',key:key()});setTimeout(load,300);};
+  let armed=false;$('doClear').onclick=async()=>{if(!armed){armed=true;$('doClear').textContent='정말 지울까요? 한 번 더 누르기';return;}
+    await api.post({action:'clear',key:key()});armed=false;$('doClear').textContent='전체 초기화 (두 번 누르기)';setTimeout(load,300);};
+}else{
+  applyColor();check();
+  if(store.get('bloomit_done')==='1')go(4);
+}
+</script>
+</body>
+</html>
