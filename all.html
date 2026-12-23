@@ -109,10 +109,10 @@
 <body>
 <div class="wrap">
   <div class="head">
-    <svg width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="18" r="17" fill="#D7EFD9"/><path d="M8 30 L6 38 L15 33Z" fill="#D7EFD9"/><ellipse cx="20" cy="10" rx="4" ry="7" fill="#8B7FE6"/><ellipse cx="28" cy="18" rx="7" ry="4" fill="#3FBF97"/><ellipse cx="20" cy="26" rx="4" ry="7" fill="#F2A255"/><ellipse cx="12" cy="18" rx="7" ry="4" fill="#EC7A9D"/><circle cx="20" cy="18" r="3.6" fill="#FFD66B"/></svg>
-    <h1>우리 팀이 피어났어요 🌸</h1>
+    <svg width="34" height="40" viewBox="0 0 40 40"><circle cx="20" cy="18" r="17" fill="#D7EFD9"/><path d="M8 30 L6 38 L15 33Z" fill="#D7EFD9"/><ellipse cx="20" cy="10" rx="4" ry="7" fill="#8B7FE6"/><ellipse cx="28" cy="18" rx="7" ry="4" fill="#3FBF97"/><ellipse cx="20" cy="26" rx="4" ry="7" fill="#F2A255"/><ellipse cx="12" cy="18" rx="7" ry="4" fill="#EC7A9D"/><circle cx="20" cy="18" r="3.6" fill="#FFD66B"/></svg>
+    <h1>Bloomit Team Card</h1>
   </div>
-  <p class="sub">Bloomit 팀 카드 모아보기</p>
+  <p class="sub">우리 팀이 피어났어요 🌸</p>
   <div class="gate" id="gate"><input type="text" id="key" placeholder="관리자 비밀번호"><button id="load">보기</button></div>
   <div class="count" id="count"></div>
   <div class="gallery" id="gallery"></div>
@@ -181,7 +181,6 @@ const DEMO=[['숭이','ENFP','PM','🌸','블룸잇 기획','☺️ 동물보다
 function render(cards){
   cards.sort((a,b)=>PARTS.indexOf(a.part)-PARTS.indexOf(b.part));
   $('gate').style.display='none';
-  $('count').textContent=`${cards.length}송이의 꽃`;
   $('gallery').innerHTML=cards.map(c=>`<div class="card">${cardHTML(c,false)}</div>`).join('');
   $('foot').style.display='block';
 }
