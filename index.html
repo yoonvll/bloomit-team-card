@@ -317,6 +317,10 @@ async function refresh(){
     const r=await api.get({action:'status',id:myId});
     $('cnt').textContent=r.count;$('team').textContent=TEAM;
     $('petals').innerHTML=Array.from({length:TEAM},(_,i)=>`<i class="${i<r.count?'on':''}"></i>`).join('');
+    if(!r.mine&&!r.matched){
+      try{localStorage.removeItem('bloomit_done')}catch(e){}
+      clearInterval(poll);go(1);return;
+    }
     if(r.matched&&r.received){st.received=r.received;showReceived();}
     else if(r.matched&&!r.received)$('waitDesc').innerHTML='카드 나누기가 이미 끝났어요.<br>PM에게 말해 주세요 🙏';
   }catch(e){$('waitDesc').innerHTML='연결이 잠깐 끊겼어요. 다시 시도 중이에요…';}
