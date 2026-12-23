@@ -133,8 +133,8 @@
         <div class="chips" data-m="2"><button class="chip">T</button><button class="chip">F</button></div>
         <div class="chips" data-m="3"><button class="chip">J</button><button class="chip">P</button></div>
       </div>
-      <div class="label">나를 표현하는 이모지</div>
-      <input type="text" id="emoji" placeholder="이모지 하나를 입력해 주세요 🌷" style="font-size:15px">
+      <div class="label">나를 표현하는 이모지 하나</div>
+      <input type="text" id="emoji" placeholder="이거 제 이모지야 🤨 " style="font-size:15px">
       <div class="label">요즘 빠져 있는 것</div>
       <input type="text" id="into" placeholder="예: 베이킹, 러닝, 신발, 어벤져스" maxlength="24">
       <div class="label">강아지 vs 고양이</div>
@@ -341,7 +341,7 @@ $('next').onclick=async()=>{
     st.revealed=true;
     $('gotCard').innerHTML=cardHTML(st.received,false);$('gotCard').classList.add('pop');
     setTimeout(()=>$('gotCard').classList.remove('pop'),500);
-    $('revealNote').textContent=`${st.received.nick}님, 이 카드로 자기소개 부탁해요! 🌷`;
+    $('revealNote').textContent=`${st.received.nick}님, 이 카드로 자기소개 부탁해요 🌷`;
     $('next').textContent='다시 가리기';return;
   }
   if(st.step===5&&st.revealed){showReceived();}
